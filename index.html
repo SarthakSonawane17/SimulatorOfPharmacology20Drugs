@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
+<title>Sarthak Sonawane | Human Body PK/PD Simulator</title>
+<style>
+:root{color-scheme:dark;--bg:#07111f;--panel:#101d30;--line:#29415d;--text:#e8f1fb;--muted:#9db2ca;--cyan:#55d6ff;--pink:#ff79bd;--green:#66e6a3;--gold:#ffc56b}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 15% 0,#142b48,var(--bg) 55%);color:var(--text);font:15px/1.5 system-ui,Arial,sans-serif}
+header{padding:20px max(16px,calc((100% - 1250px)/2));border-bottom:1px solid var(--line);background:#091626dd}
+h1{margin:0;color:var(--cyan);font-size:clamp(1.25rem,3vw,2rem)}
+header p{margin:5px 0 0;color:var(--muted)}
+main{max-width:1250px;margin:auto;padding:15px;display:grid;grid-template-columns:310px 1fr;gap:14px}
+.panel,.card{background:linear-gradient(145deg,#122239,#0d192a);border:1px solid var(--line);border-radius:15px;padding:14px;min-width:0}
+.panel h2,.card h2{font-size:1rem;color:var(--cyan);margin:0 0 10px}
+label{display:block;color:#c8d9eb;font-size:.84rem;font-weight:650;margin:11px 0 5px}
+input,select{width:100%;padding:11px;border:1px solid #38516d;border-radius:9px;background:#071321;color:white;font:inherit}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+button{border:0;border-radius:9px;padding:10px 13px;background:#087eaf;color:white;font-weight:750;font-size:.9rem;cursor:pointer}
+button.alt{background:#263d57}
+.warning{margin-top:12px;padding:10px;border-radius:9px;background:#382b12;border:1px solid #8a6827;color:#ffe2a3;font-size:.77rem}
+.content{display:grid;gap:13px;min-width:0}
+.tabs{display:flex;gap:7px;overflow:auto;padding-bottom:2px}
+.tab{white-space:nowrap;background:#1c3049;color:#d8e8f7}
+.tab.active{background:#087eaf;color:white}
+.tabpage{display:none}
+.tabpage.active{display:block}
+.stage{position:relative;height:460px;overflow:hidden;border:1px solid #2b4563;border-radius:13px;background:radial-gradient(ellipse at 50% 45%,#142c48,#050b14 72%)}
+#scene{width:100%;height:100%;display:block}
+.hint{position:absolute;left:12px;bottom:10px;color:#a8bfd7;font-size:.75rem;background:#07111dcc;padding:5px 8px;border-radius:7px}
+.hud{position:absolute;top:10px;left:10px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+.pill{font-size:.72rem;padding:5px 8px;border-radius:30px;background:#0b1a2bdc;border:1px solid #34516f}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.metric{color:var(--green);font-size:1.1rem;font-weight:800}
+.formula{white-space:pre-wrap;overflow-wrap:anywhere;background:#06101c;border:1px dashed #49617b;border-radius:9px;padding:10px;font:.82rem/1.6 ui-monospace,monospace;color:#ffe0a0}
+.muted{color:var(--muted);font-size:.8rem}
+.adme{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.step{border:1px solid var(--line);border-radius:9px;padding:9px;background:#0a1726}
+.step b{display:block;color:var(--cyan);font-size:.8rem}
+.step span{font-size:.75rem;color:var(--muted)}
+#curve{width:100%;height:230px;background:#071321;border-radius:9px;border:1px solid #263d57}
+.info-banner{color:#a8bfd7;background:#0a1726;border:1px solid #29415d;padding:9px;border-radius:9px;margin-top:10px;font-size:.76rem}
+footer{max-width:1250px;margin:auto;padding:0 15px 25px;color:var(--muted);font-size:.75rem}
+@media(max-width:850px){main{grid-template-columns:1fr}.stage{height:390px}}
+@media(max-width:560px){main{padding:9px}.cards{grid-template-columns:1fr}.adme{grid-template-columns:repeat(2,1fr)}.stage{height:350px}}
+.stage{position:relative;height:480px;overflow:hidden;border:1px solid #2b4563;border-radius:13px;background:radial-gradient(ellipse at 50% 45%,#142c48,#050b14 72%);touch-action:none}
+#scene{width:100%;height:100%;display:block;cursor:grab}
+.cards.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px;margin-top:10px}
+.kv div{background:#0a1726;border:1px solid var(--line);border-radius:9px;padding:8px}
+.kv small{display:block;color:var(--muted);font-size:.7rem}.kv b{color:var(--green);font-size:.98rem}
+input[type=range]{padding:0;accent-color:#55d6ff}
+.chart{width:100%;height:250px;background:#071321;border-radius:9px;border:1px solid #263d57;display:block;cursor:crosshair}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.bar>*{flex:0 0 auto}.bar input[type=range]{flex:1 1 160px}
+.bar select{width:auto;padding:8px}
+#recep{width:100%;height:150px;display:block}
+#msg{margin-top:10px;font-size:.78rem;color:#ffe2a3}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+button:hover{filter:brightness(1.15)}
+@media(max-width:850px){.cards.three{grid-template-columns:1fr}.stage{height:400px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Human Body PK/PD &amp; Receptor Binding Simulator</h1>
+  <p>Created by Sarthak Sonawane · Interactive educational pharmacology model (20 common drugs)</p>
+</header>
+<main>
+<aside class="panel">
+  <h2>Simulation controls</h2>
+  <label for="drug">Drug</label>
+  <select id="drug">
+    <optgroup label="Analgesics &amp; Anti-inflammatories"><option value="paracetamol">Paracetamol (Acetaminophen)</option><option value="ibuprofen">Ibuprofen</option><option value="aspirin">Aspirin</option><option value="diclofenac">Diclofenac</option><option value="morphine">Morphine</option></optgroup>
+    <optgroup label="Cardiovascular &amp; Emergency"><option value="epinephrine">Epinephrine (Adrenaline)</option><option value="atenolol">Atenolol</option><option value="amlodipine">Amlodipine</option><option value="atorvastatin">Atorvastatin</option><option value="furosemide">Furosemide</option></optgroup>
+    <optgroup label="Respiratory &amp; Allergy"><option value="salbutamol">Salbutamol (Albuterol)</option><option value="cetirizine">Cetirizine</option></optgroup>
+    <optgroup label="Gastrointestinal &amp; Endocrine"><option value="omeprazole">Omeprazole</option><option value="ondansetron">Ondansetron</option><option value="metformin">Metformin</option><option value="insulin">Insulin (Regular)</option></optgroup>
+    <optgroup label="Anti-infectives &amp; CNS"><option value="amoxicillin">Amoxicillin</option><option value="azithromycin">Azithromycin</option><option value="diazepam">Diazepam</option><option value="sertraline">Sertraline</option></optgroup>
+  </select>
+  <label for="route">Administration route</label>
+  <select id="route"><option value="iv">Intravenous (IV bolus)</option><option value="im">Intramuscular (IM)</option><option value="sc">Subcutaneous (SC)</option><option value="id">Intradermal (ID)</option><option value="oral" selected>Oral (PO)</option><option value="inh">Inhaled</option></select>
+  <div class="row">
+    <div><label for="dose">Dose per administration (<span id="du">mg</span>)</label><input id="dose" type="number" min="0" step="any" value="500"></div>
+    <div><label for="ndose">Number of doses</label><input id="ndose" type="number" min="1" max="30" value="1"></div>
+    <div><label for="tau">Interval (h)</label><input id="tau" type="number" min="0.25" max="168" step="any" value="8"></div>
+    <div><label>&nbsp;</label><button type="button" class="alt" id="strength" style="width:100%" title="Fill a common product strength (reference only)">Common strength</button></div>
+    <div><label for="age">Age (years)</label><input id="age" type="number" min="0" max="110" value="28"></div>
+    <div><label for="weight">Weight (kg)</label><input id="weight" type="number" min="2" max="220" value="70"></div>
+    <div><label for="renal">Kidney function</label><select id="renal"><option value="1">Normal</option><option value="0.7">Mild impairment</option><option value="0.45">Moderate</option><option value="0.2">Severe</option></select></div>
+    <div><label for="hepatic">Liver function</label><select id="hepatic"><option value="1">Normal</option><option value="0.6">Impaired</option><option value="0.35">Severe</option></select></div>
+  </div>
+  <div class="btns">
+    <button type="button" id="run">Recalculate</button>
+    <button type="button" class="alt" id="pause">Pause</button>
+    <button type="button" class="alt" id="reset">Reset view</button>
+    <button type="button" class="alt" id="csv">Export CSV</button>
+  </div>
+  <div id="msg" role="status"></div>
+  <div class="warning"><b>Educational model only.</b> You choose the dose; the app simulates a one-compartment PK model with approximate adult literature parameters and illustrative PD targets. It does not recommend doses, predict toxicity, or replace product labelling and a clinician.</div>
+</aside>
+<section class="content">
+  <nav class="tabs">
+    <button type="button" class="tab active" data-tab="sim">3D Body &amp; Drug Flow</button>
+    <button type="button" class="tab" data-tab="calc">PK/PD Curves</button>
+    <button type="button" class="tab" data-tab="mechanism">Mechanism &amp; ADME</button>
+    <button type="button" class="tab" data-tab="safety">Effects &amp; Safety</button>
+  </nav>
+  <section id="sim" class="tabpage active">
+    <div class="stage"><canvas id="scene"></canvas>
+      <div class="hud"><span class="pill" id="routeHud"></span><span class="pill" id="targetHud"></span><span class="pill" id="stateHud"></span></div>
+      <div class="hint">Drag to rotate · scroll/pinch to zoom · particles ∝ simulated concentration</div></div>
+    <div class="bar"><button type="button" class="alt" id="play">Pause</button>
+      <input type="range" id="tslider" min="0" max="1000" value="0" aria-label="Simulation time"><span class="muted" id="tlabel"></span>
+      <select id="speed" aria-label="Speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+      <label style="margin:0;display:flex;gap:5px;align-items:center"><input type="checkbox" id="auto" style="width:auto"> Auto-rotate</label></div>
+    <div class="cards" style="margin-top:12px"><article class="card"><h2>Live readout</h2><div class="kv" id="live"></div></article>
+      <article class="card"><h2 id="recTitle">Target binding</h2><canvas id="recep"></canvas><p class="muted" id="recNote"></p></article></div>
+  </section>
+  <section id="calc" class="tabpage">
+    <div class="cards">
+      <article class="card"><h2>Plasma concentration</h2><canvas id="cc" class="chart"></canvas><p class="muted" id="ccNote"></p></article>
+      <article class="card"><h2 id="effTitle">Effect</h2><canvas id="ce" class="chart"></canvas><p class="muted" id="ceNote"></p></article>
+    </div>
+    <article class="card" style="margin-top:12px"><h2>Calculated parameters</h2><div class="kv" id="metrics"></div><div class="formula" id="formula" style="margin-top:10px"></div></article>
+  </section>
+  <section id="mechanism" class="tabpage"><div class="cards">
+    <article class="card"><h2>Mechanism of action</h2><p id="moa"></p><h2>Target / binding concept</h2><p id="binding"></p></article>
+    <article class="card"><h2>Pharmacokinetics — ADME</h2><p id="pk"></p><div class="adme">
+      <div class="step"><b>Absorption</b><span id="a"></span></div><div class="step"><b>Distribution</b><span id="d"></span></div><div class="step"><b>Metabolism</b><span id="m"></span></div><div class="step"><b>Excretion</b><span id="e"></span></div></div></article></div></section>
+  <section id="safety" class="tabpage"><article class="card"><h2>Pharmacodynamics — body response</h2><p id="pd"></p><h2>Side effects and organ safety</h2><ul id="effects"></ul><h2>Model notes for current inputs</h2><ul id="notes"></ul></article></section>
+</section>
+</main>
+<footer>Scientific simplifications are used for teaching. Parameters are rounded adult population approximations; anatomy and particles are schematic. This is not a medical device.</footer>
+<script>
+'use strict';
+function startSimulator(){
+const $=id=>document.getElementById(id);
+const DRUGS = {
+  paracetamol: {
+    label: 'Brain / CNS pain pathways',
+    target: 'brain',
+    base: 15,
+    moa: 'Paracetamol produces analgesic and antipyretic effects mainly through central mechanisms. Reduced central prostaglandin synthesis and modulation of descending serotonergic pain pathways have been proposed; its precise mechanism is not fully established.',
+    binding: 'No single classical receptor-binding pocket is established as its main therapeutic mechanism. This scene uses a conceptual CNS target zone, not a literal receptor structure.',
+    pk: 'Oral paracetamol is rapidly absorbed from the GI tract. It undergoes hepatic glucuronidation and sulfation; a smaller fraction is oxidized to NAPQI, normally detoxified by glutathione. Metabolites are excreted mainly by kidneys.',
+    pd: 'Produces analgesic and antipyretic effects by reducing central pain signalling and lowering an elevated hypothalamic temperature set-point.',
+    adme: ['GI absorption (oral route)', 'Distributed in body water', 'Mainly hepatic conjugation', 'Renal excretion of metabolites'],
+    effects: ['Excess exposure can cause severe liver injury (hepatotoxicity).', 'Rare serious skin or hypersensitivity reactions may occur.', 'Risk depends on dose, product, liver status and other factors.']
+  },
+  ibuprofen: {
+    label: 'Peripheral COX enzymes / inflamed tissues',
+    target: 'joint',
+    base: 10,
+    moa: 'Ibuprofen is a reversible, non-selective cyclooxygenase (COX-1 and COX-2) inhibitor. It reduces conversion of arachidonic acid to prostaglandin precursors.',
+    binding: 'Ibuprofen reversibly occupies the COX enzyme channel and reduces substrate access to the catalytic site. This is enzyme inhibition, not GPCR agonism.',
+    pk: 'Ibuprofen is absorbed from the GI tract, is highly albumin-bound (>99%), undergoes hepatic oxidation and glucuronidation, and its metabolites are eliminated mainly in urine.',
+    pd: 'Reduces prostaglandin-mediated pain sensitization, peripheral inflammation, fever and edema.',
+    adme: ['Rapid GI absorption', 'High plasma protein binding', 'Hepatic oxidation / conjugation', 'Mainly renal metabolite excretion'],
+    effects: ['May cause dyspepsia, gastritis, ulceration or GI bleeding.', 'Can reduce renal perfusion, especially in dehydrated or susceptible people.', 'May cause fluid retention and increased blood pressure.']
+  },
+  aspirin: {
+    label: 'Platelets & Vascular COX-1 / COX-2',
+    target: 'heart',
+    base: 5,
+    moa: 'Aspirin irreversibly acetylates a serine residue in cyclooxygenase (COX-1 and COX-2) enzymes, blocking synthesis of prostaglandins and platelet thromboxane A2.',
+    binding: 'Covalent, irreversible acetylation of the COX active site prevents arachidonic acid binding for the lifespan of anucleate platelets (~7–10 days).',
+    pk: 'Rapidly absorbed in the stomach and upper small intestine, hydrolyzed by esterases to salicylate, metabolized in the liver, and excreted renally.',
+    pd: 'Produces antiplatelet, analgesic, antipyretic, and anti-inflammatory effects depending on exposure level.',
+    adme: ['Gastric & intestinal absorption', 'Hydrolyzed to salicylate', 'Hepatic glycine/glucuronide conjugation', 'Renal excretion (pH-dependent)'],
+    effects: ['Increased risk of gastrointestinal irritation, ulcers, and bleeding.', 'Prolonged bleeding time due to irreversible platelet inhibition.', 'Associated with Reye syndrome in children/adolescents with viral illness.']
+  },
+  diclofenac: {
+    label: 'Peripheral inflamed joints / COX enzymes',
+    target: 'joint',
+    base: 1.5,
+    moa: 'Diclofenac is a potent non-steroidal anti-inflammatory drug that inhibits COX-1 and COX-2 enzymes, decreasing prostaglandin synthesis at sites of inflammation.',
+    binding: 'Reversibly binds within the hydrophobic channel of COX enzymes, competing with arachidonic acid.',
+    pk: 'Well absorbed orally, undergoes significant first-pass hepatic metabolism via CYP2C9, binds strongly to plasma albumin, and is excreted in urine and bile.',
+    pd: 'Alleviates musculoskeletal pain, joint stiffness, swelling, and inflammatory mediators.',
+    adme: ['GI absorption with first-pass effect', 'High albumin binding (>99%)', 'Hepatic CYP2C9 hydroxylation', 'Renal (~65%) & biliary (~35%) excretion'],
+    effects: ['Gastrointestinal ulceration, bleeding, or perforation.', 'Cardiovascular thrombotic risk and elevated blood pressure.', 'Potential renal impairment and elevated liver transaminases.']
+  },
+  morphine: {
+    label: 'CNS & Spinal Mu-Opioid GPCRs',
+    target: 'brain',
+    base: 0.15,
+    moa: 'Morphine is a full agonist primarily at mu-opioid G-protein-coupled receptors (GPCRs) in the brain and spinal cord, inhibiting ascending pain pathways.',
+    binding: 'Binds orthosterically to Gi/o-coupled mu-opioid receptors, decreasing cAMP, closing voltage-gated Ca2+ channels, and opening K+ channels to hyperpolarize neurons.',
+    pk: 'Undergoes extensive hepatic glucuronidation to morphine-3-glucuronide and active morphine-6-glucuronide; metabolites are cleared primarily by the kidneys.',
+    pd: 'Produces profound analgesia, sedation, euphoria, cough suppression, and slowed gastrointestinal motility.',
+    adme: ['Variable oral bioavailability (first-pass)', 'Crosses blood-brain barrier', 'Hepatic UGT2B7 glucuronidation', 'Renal excretion of glucuronides'],
+    effects: ['Life-threatening respiratory depression at excessive exposures.', 'Constipation, nausea, vomiting, and sedation.', 'Physical dependence, tolerance, and risk of opioid use disorder.']
+  },
+  epinephrine: {
+    label: 'Heart / vasculature — adrenergic GPCRs',
+    target: 'heart',
+    base: 0.01,
+    moa: 'Epinephrine activates alpha- and beta-adrenergic G-protein-coupled receptors. Beta-1 and beta-2 couple to Gs (increasing cAMP); alpha-1 couples to Gq (activating PLC/IP3/DAG).',
+    binding: 'Orthosteric agonist binding stabilizes active adrenergic GPCR conformations and initiates intracellular G-protein signalling.',
+    pk: 'Rapidly distributed when given parenterally and rapidly inactivated by COMT and MAO enzymes in liver, kidneys, and synaptic clefts; circulating half-life is ~2 minutes.',
+    pd: 'Beta-1 increases heart rate and contractility; alpha-1 causes vasoconstriction; beta-2 relaxes bronchial smooth muscle and stabilizes mast cells.',
+    adme: ['Route-dependent (inactivated orally)', 'Rapid systemic distribution', 'COMT and MAO enzymatic metabolism', 'Urinary excretion of VMA/metanephrines'],
+    effects: ['Tachycardia, palpitations, hypertension, and cardiac arrhythmias.', 'Tremor, anxiety, restlessness, headache, and pallor.', 'Incorrect route or excessive exposure can cause severe cardiovascular events.']
+  },
+  atenolol: {
+    label: 'Cardiac Beta-1 Adrenergic GPCRs',
+    target: 'heart',
+    base: 0.7,
+    moa: 'Atenolol is a cardioselective beta-1 adrenergic receptor antagonist (beta-blocker) that competitively blocks endogenous catecholamines at cardiac beta-1 receptors.',
+    binding: 'Competitively occupies the orthosteric site of Gs-coupled beta-1 GPCRs on cardiomyocytes and juxtaglomerular cells, reducing cAMP.',
+    pk: 'Incompletely absorbed (~50%) from the GI tract, hydrophilic with minimal blood-brain barrier penetration, negligible hepatic metabolism, and excreted unchanged by kidneys.',
+    pd: 'Decreases heart rate (negative chronotropy), myocardial contractility (negative inotropy), cardiac output, and renin release.',
+    adme: ['Partial GI absorption (~50%)', 'Low protein binding & hydrophilic', 'Minimal hepatic metabolism', 'Excreted unchanged in urine'],
+    effects: ['Bradycardia, hypotension, fatigue, and cold extremities.', 'Abrupt discontinuation can trigger rebound angina or hypertension.', 'Accumulates in renal impairment; caution in reactive airway disease.']
+  },
+  amlodipine: {
+    label: 'Vascular Smooth Muscle L-type Ca2+ Channels',
+    target: 'heart',
+    base: 0.1,
+    moa: 'Amlodipine is a dihydropyridine calcium channel blocker that inhibits transmembrane influx of calcium ions into vascular smooth muscle and cardiac muscle.',
+    binding: 'Binds to the alpha-1 subunit of voltage-gated L-type calcium channels, stabilizing the inactive channel state and preventing Ca2+-mediated contraction.',
+    pk: 'Slowly and completely absorbed orally, extensively metabolized by hepatic CYP3A4 into inactive metabolites, with a long elimination half-life (30–50 hours).',
+    pd: 'Relaxes peripheral arterial smooth muscle, reducing peripheral vascular resistance and blood pressure while improving coronary oxygen delivery.',
+    adme: ['Slow oral absorption (peak 6–12 h)', 'High volume of distribution & protein binding', 'Extensive hepatic CYP3A4 metabolism', 'Renal excretion of inactive metabolites'],
+    effects: ['Dose-dependent peripheral ankle edema due to arteriolar dilation.', 'Flushing, dizziness, headache, and palpitations.', 'Excessive vasodilation may cause symptomatic hypotension.']
+  },
+  atorvastatin: {
+    label: 'Hepatic HMG-CoA Reductase Enzyme',
+    target: 'liver',
+    base: 0.3,
+    moa: 'Atorvastatin competitively inhibits hepatic 3-hydroxy-3-methylglutaryl-coenzyme A (HMG-CoA) reductase, the rate-limiting enzyme in cholesterol biosynthesis.',
+    binding: 'Mimics the HMG-CoA intermediate and binds reversibly to the catalytic domain of HMG-CoA reductase in hepatocytes.',
+    pk: 'Rapidly absorbed orally, undergoes extensive first-pass hepatic extraction and CYP3A4 metabolism to active ortho- and parahydroxylated metabolites, eliminated mainly in bile.',
+    pd: 'Lowers intracellular hepatic cholesterol, upregulating hepatic LDL receptors and increasing clearance of circulating LDL-cholesterol.',
+    adme: ['Rapid GI absorption; high first-pass uptake', 'Targeted distribution to hepatocytes', 'Hepatic CYP3A4 metabolism', 'Primarily biliary/fecal elimination'],
+    effects: ['Myalgia, muscle cramps, and rarely rhabdomyolysis.', 'Asymptomatic elevations in hepatic transaminases.', 'Potential interactions with strong CYP3A4 inhibitors.']
+  },
+  furosemide: {
+    label: 'Renal Loop of Henle NKCC2 Cotransporter',
+    target: 'kidney',
+    base: 0.6,
+    moa: 'Furosemide is a loop diuretic that inhibits the Na+/K+/2Cl- cotransporter (NKCC2) in the thick ascending limb of the loop of Henle in the nephron.',
+    binding: 'Competes for the chloride-binding site on the luminal NKCC2 transport protein after active secretion into the proximal tubule.',
+    pk: 'Variable oral bioavailability (~50%), highly bound to plasma albumin (>95%), secreted via organic anion transporters into renal tubules, and excreted largely unchanged in urine.',
+    pd: 'Blocks reabsorption of sodium, chloride, potassium, calcium, and magnesium, producing rapid, brisk water and electrolyte diuresis.',
+    adme: ['Variable GI absorption', 'High albumin binding; tubular secretion', 'Limited renal glucuronidation', 'Excreted unchanged in urine'],
+    effects: ['Dehydration, hypovolemia, and orthostatic hypotension.', 'Electrolyte depletion: hypokalemia, hyponatremia, hypomagnesemia.', 'Ototoxicity risk with rapid high-dose IV administration.']
+  },
+  salbutamol: {
+    label: 'Bronchial Smooth Muscle Beta-2 GPCRs',
+    target: 'lung',
+    base: 0.08,
+    moa: 'Salbutamol (albuterol) is a selective beta-2 adrenergic receptor agonist that stimulates intracellular adenylyl cyclase in bronchial smooth muscle.',
+    binding: 'Binds orthosterically to Gs-coupled beta-2 GPCRs, raising cAMP and activating protein kinase A, which inhibits myosin light-chain kinase.',
+    pk: 'Acts rapidly locally when inhaled; absorbed fraction undergoes hepatic sulfate conjugation and is excreted primarily in urine.',
+    pd: 'Relaxes bronchial smooth muscle (bronchodilation), decreases airway resistance, and inhibits release of bronchoconstrictor mediators from mast cells.',
+    adme: ['Rapid local airway delivery (inhaled)', 'Low systemic distribution when inhaled', 'Hepatic sulfation (SULT1A3)', 'Renal excretion of drug & sulfate'],
+    effects: ['Fine skeletal muscle tremor via beta-2 receptors in muscle.', 'Tachycardia and palpitations from spillover beta-1/beta-2 stimulation.', 'Transient hypokalemia due to intracellular potassium shift.']
+  },
+  cetirizine: {
+    label: 'Peripheral Histamine H1 GPCRs',
+    target: 'joint',
+    base: 0.15,
+    moa: 'Cetirizine is a second-generation selective histamine H1-receptor inverse agonist/antagonist with minimal penetration across the blood-brain barrier.',
+    binding: 'Stabilizes the inactive conformation of Gq-coupled H1 GPCRs on vascular endothelium, sensory nerves, and immune cells.',
+    pk: 'Rapidly absorbed orally, minimally metabolized in the liver, and excreted predominantly unchanged in the urine.',
+    pd: 'Blocks histamine-mediated vasodilation, vascular permeability, pruritus (itching), sneezing, and rhinorrhea.',
+    adme: ['Rapid GI absorption', 'Low blood-brain barrier penetration', 'Minimal hepatic metabolism', 'Excreted mostly unchanged in urine'],
+    effects: ['Mild somnolence/drowsiness in a subset of individuals.', 'Dry mouth, fatigue, and mild headache.', 'Requires dose interval adjustment in significant renal impairment.']
+  },
+  omeprazole: {
+    label: 'Gastric Parietal Cell H+/K+ ATPase',
+    target: 'stomach',
+    base: 0.3,
+    moa: 'Omeprazole is a proton pump inhibitor (PPI) prodrug that converts in acidic gastric parietal canaliculi to an active sulfenamide that blocks acid secretion.',
+    binding: 'Forms covalent disulfide bonds with cysteine residues on the gastric H+/K+ ATPase proton pump, irreversibly inhibiting final-step acid secretion.',
+    pk: 'Delivered in enteric-coated formulations to prevent premature acid degradation; rapidly metabolized by hepatic CYP2C19 and CYP3A4, with metabolites excreted in urine.',
+    pd: 'Produces sustained suppression of basal and stimulated gastric hydrochloric acid secretion until new proton pumps are synthesized.',
+    adme: ['Enteric-coated intestinal absorption', 'Accumulates in acidic parietal cells', 'Hepatic CYP2C19 & CYP3A4 metabolism', 'Renal (~80%) & biliary metabolite excretion'],
+    effects: ['Headache, abdominal pain, nausea, or diarrhea.', 'Long-term use associated with hypomagnesemia and reduced B12 absorption.', 'Altered gastric pH can affect absorption of pH-dependent drugs.']
+  },
+  ondansetron: {
+    label: 'GI Vagal & Brainstem 5-HT3 Ion Channels',
+    target: 'stomach',
+    base: 0.12,
+    moa: 'Ondansetron is a selective serotonin 5-HT3 receptor antagonist acting both peripherally on vagal nerve terminals in the GI tract and centrally in the chemoreceptor trigger zone.',
+    binding: 'Competitively blocks serotonin (5-HT) from opening ligand-gated 5-HT3 cation channels, preventing vagal afferent depolarization.',
+    pk: 'Well absorbed orally, undergoes extensive hepatic metabolism via CYP3A4, CYP1A2, and CYP2D6 followed by glucuronidation/sulfation, and is excreted in urine.',
+    pd: 'Prevents and treats nausea and vomiting triggered by chemotherapy, radiation, or postoperative stimuli without dopamine receptor blockade.',
+    adme: ['Good oral & IV bioavailability', 'Moderate plasma protein binding (~73%)', 'Hepatic CYP3A4/1A2/2D6 oxidation', 'Renal excretion of conjugates'],
+    effects: ['Headache, constipation, and transient lightheadedness.', 'Dose-dependent QT interval prolongation on ECG.', 'Rare serotonin syndrome when combined with serotonergic agents.']
+  },
+  metformin: {
+    label: 'Hepatic Mitochondria & AMPK Pathway',
+    target: 'liver',
+    base: 12,
+    moa: 'Metformin is a biguanide antihyperglycemic agent that inhibits mitochondrial respiratory chain complex I in hepatocytes, activating AMP-activated protein kinase (AMPK).',
+    binding: 'Interacts with hepatic mitochondrial complex I and glycerophosphate dehydrogenase rather than a classic cell-surface receptor.',
+    pk: 'Absorbed primarily in the small intestine via plasma membrane monoamine transporters, does not bind plasma proteins, is not metabolized, and is actively secreted unchanged by kidneys.',
+    pd: 'Decreases hepatic gluconeogenesis, reduces intestinal glucose absorption, and improves peripheral insulin sensitivity without stimulating insulin secretion.',
+    adme: ['Saturable small-intestine absorption', 'No plasma protein binding', 'No hepatic metabolism', 'Excreted unchanged via renal OCT2/MATE'],
+    effects: ['Gastrointestinal upset: nausea, bloating, and diarrhea.', 'Reduced vitamin B12 absorption with prolonged therapy.', 'Rare lactic acidosis, primarily if severe renal impairment causes accumulation.']
+  },
+  insulin: {
+    label: 'Muscle, Fat & Liver Insulin Receptor Tyrosine Kinase',
+    target: 'liver',
+    base: 0.1,
+    moa: 'Insulin binds to transmembrane insulin receptor tyrosine kinases, triggering autophosphorylation and IRS/PI3K/Akt intracellular signalling cascades.',
+    binding: 'Binds the extracellular alpha-subunits of the heterotetrameric insulin receptor, activating intrinsic beta-subunit tyrosine kinase activity.',
+    pk: 'Degraded in the GI tract if swallowed (requires parenteral delivery); cleared rapidly from circulation (half-life ~5–10 min) via receptor-mediated endocytosis in liver, kidneys, and muscle.',
+    pd: 'Promotes GLUT4 translocation for cellular glucose uptake, stimulates glycogen and lipid synthesis, and suppresses hepatic glucose output and lipolysis.',
+    adme: ['Subcutaneous or IV absorption (no oral)', 'Distributes in extracellular fluid', 'Proteolytic cleavage in liver & kidney', 'Degraded to amino acids'],
+    effects: ['Hypoglycemia (sweating, tremor, confusion, seizures) if mismatched to glucose.', 'Intracellular potassium shift causing hypokalemia.', 'Injection-site lipohypertrophy with repeated use at the same spot.']
+  },
+  amoxicillin: {
+    label: 'Bacterial Cell Wall Penicillin-Binding Proteins',
+    target: 'lung',
+    base: 15,
+    moa: 'Amoxicillin is an aminopenicillin beta-lactam antibiotic that inhibits bacterial cell wall peptidoglycan cross-linking during active replication.',
+    binding: 'The beta-lactam ring covalently acylates the active-site serine of bacterial transpeptidases (penicillin-binding proteins, PBPs).',
+    pk: 'Well absorbed orally regardless of food, distributes widely into body tissues and fluids (poor CSF penetration unless meninges are inflamed), and is excreted largely unchanged in urine.',
+    pd: 'Causes osmotic instability and bactericidal lysis of susceptible Gram-positive and Gram-negative bacteria.',
+    adme: ['Rapid, stable oral absorption', 'Wide extracellular tissue distribution', 'Minimal hydrolysis to penicilloic acid', 'Active renal tubular excretion'],
+    effects: ['Hypersensitivity reactions ranging from rash to anaphylaxis.', 'Antibiotic-associated diarrhea and disruption of gut flora.', 'Mild nausea or mucocutaneous candidiasis.']
+  },
+  azithromycin: {
+    label: 'Bacterial 50S Ribosomal Subunit',
+    target: 'lung',
+    base: 8,
+    moa: 'Azithromycin is a macrolide antibiotic that inhibits bacterial RNA-dependent protein synthesis by binding to the 50S ribosomal subunit.',
+    binding: 'Binds reversibly to the 23S rRNA of the bacterial 50S ribosome, blocking the polypeptide exit tunnel and translocation step.',
+    pk: 'Concentrates heavily inside phagocytes and tissues (tissue levels far exceed serum levels), undergoes minimal hepatic metabolism, and has a long terminal half-life (~68 hours) with biliary elimination.',
+    pd: 'Exerts bacteriostatic (or bactericidal at high concentrations) activity against respiratory and atypical intracellular pathogens.',
+    adme: ['Oral absorption; high tissue uptake', 'Concentrates inside macrophages/tissues', 'Minimal hepatic demethylation', 'Predominantly biliary/fecal excretion'],
+    effects: ['Gastrointestinal cramping, nausea, and loose stools.', 'QT interval prolongation and rare torsades de pointes.', 'Transient cholestatic hepatitis or hearing changes rarely.']
+  },
+  diazepam: {
+    label: 'CNS GABA-A Ligand-Gated Chloride Channels',
+    target: 'brain',
+    base: 0.1,
+    moa: 'Diazepam is a benzodiazepine that acts as a positive allosteric modulator at central GABA-A receptors, enhancing inhibitory neurotransmission.',
+    binding: 'Binds an allosteric site between alpha and gamma subunits of GABA-A pentamers, increasing the frequency of chloride channel opening when GABA binds.',
+    pk: 'Rapidly absorbed orally, highly lipid-soluble (rapid CNS entry followed by redistribution), metabolized by hepatic CYP2C19 and CYP3A4 into long-acting active metabolites (desmethyldiazepam, oxazepam).',
+    pd: 'Produces anxiolytic, anticonvulsant, sedative-hypnotic, and centrally mediated skeletal muscle relaxant effects.',
+    adme: ['Rapid oral GI absorption', 'High lipophilicity & redistribution', 'Hepatic CYP2C19/3A4 to active metabolites', 'Renal excretion of glucuronides'],
+    effects: ['Drowsiness, ataxia, impaired motor coordination, and amnesia.', 'Additive CNS and respiratory depression with alcohol or opioids.', 'Tolerance, physical dependence, and withdrawal upon abrupt cessation.']
+  },
+  sertraline: {
+    label: 'CNS Presynaptic Serotonin Transporter (SERT)',
+    target: 'brain',
+    base: 0.7,
+    moa: 'Sertraline is a selective serotonin reuptake inhibitor (SSRI) that blocks reuptake of serotonin (5-HT) into presynaptic CNS neurons.',
+    binding: 'Binds with high affinity to the presynaptic sodium-dependent serotonin transporter (SERT), increasing synaptic cleft serotonin concentrations.',
+    pk: 'Slowly absorbed orally, highly protein-bound (~98%), metabolized extensively in the liver by multiple CYP enzymes (CYP2B6, CYP2C19, CYP2D6) to weakly active N-desmethylsertraline.',
+    pd: 'Gradually induces adaptive downregulation of autoreceptors and downstream neuroplasticity over weeks, improving mood and anxiety symptoms.',
+    adme: ['Slow oral absorption (enhanced by food)', 'High plasma protein binding (~98%)', 'Hepatic N-demethylation & conjugation', 'Equal fecal and urinary metabolite excretion'],
+    effects: ['Nausea, diarrhea, insomnia or somnolence, and sexual dysfunction.', 'Initial transient restlessness or anxiety during early treatment.', 'Serotonin syndrome risk with MAOIs or other serotonergic drugs.']
+  }
+};
+// ---- PK/PD parameters: F oral bioavailability, ka (1/h), V (L/kg), t (h, adult half-life), fe renal fraction,
+// ec illustrative EC50/MIC (mg/L or U/L), sc display scale, u display unit, dose = common product strength
+const PK={
+paracetamol:{F:.85,ka:2,V:.9,t:2.5,fe:.05,ec:10,sc:1,u:'mg/L',dose:500,du:'mg',r:['oral','iv']},
+ibuprofen:{F:.9,ka:1.5,V:.12,t:2,fe:.1,ec:10,sc:1,u:'mg/L',dose:400,du:'mg',r:['oral']},
+aspirin:{F:.5,ka:3,V:.15,t:.3,fe:.1,ec:.5,sc:1,u:'mg/L',dose:100,du:'mg',r:['oral','iv'],turn:{kin:20,KI:.5,kt:.006}},
+diclofenac:{F:.55,ka:3,V:.15,t:2,fe:.01,ec:.3,sc:1000,u:'ng/mL',dose:50,du:'mg',r:['oral','im']},
+morphine:{F:.3,ka:2,V:3.5,t:2.5,fe:.1,ec:.015,sc:1000,u:'ng/mL',dose:10,du:'mg',r:['iv','im','sc','oral']},
+epinephrine:{F:.02,ka:2,V:3,t:.04,fe:.05,ec:.0003,sc:1000,u:'ng/mL',dose:.3,du:'mg',r:['im','iv','sc'],kx:{im:6,sc:2}},
+atenolol:{F:.5,ka:1,V:1,t:6.5,fe:.85,ec:.2,sc:1000,u:'ng/mL',dose:50,du:'mg',r:['oral','iv']},
+amlodipine:{F:.64,ka:.25,V:21,t:40,fe:.1,ec:.003,sc:1000,u:'ng/mL',dose:5,du:'mg',r:['oral']},
+atorvastatin:{F:.14,ka:1.5,V:5.4,t:14,fe:.02,ec:.01,sc:1000,u:'ng/mL',dose:20,du:'mg',r:['oral']},
+furosemide:{F:.5,ka:1.5,V:.15,t:1.5,fe:.65,ec:1,sc:1,u:'mg/L',dose:40,du:'mg',r:['oral','iv','im']},
+salbutamol:{F:.5,Fi:.2,ka:3,V:2.2,t:5,fe:.4,ec:.003,sc:1000,u:'ng/mL',dose:.1,du:'mg',r:['inh','oral','iv']},
+cetirizine:{F:.7,ka:1.5,V:.45,t:8.3,fe:.7,ec:.05,sc:1000,u:'ng/mL',dose:10,du:'mg',r:['oral']},
+omeprazole:{F:.4,ka:1,V:.3,t:.7,fe:.01,ec:.5,sc:1000,u:'ng/mL',dose:20,du:'mg',r:['oral','iv'],turn:{kin:.5,KI:.5,kt:.03}},
+ondansetron:{F:.6,ka:1.5,V:2.2,t:3.5,fe:.05,ec:.01,sc:1000,u:'ng/mL',dose:8,du:'mg',r:['oral','iv','im']},
+metformin:{F:.55,ka:.8,V:3,t:5,fe:.9,ec:.5,sc:1,u:'mg/L',dose:500,du:'mg',r:['oral']},
+insulin:{F:0,ka:.6,V:.15,t:.15,fe:.3,ec:.02,sc:1000,u:'mU/L',dose:10,du:'U',r:['sc','iv'],kx:{sc:.5}},
+amoxicillin:{F:.8,ka:1.5,V:.3,t:1.2,fe:.6,ec:1,sc:1,u:'mg/L',dose:500,du:'mg',r:['oral','iv','im'],lbl:'MIC'},
+azithromycin:{F:.37,ka:1,V:31,t:68,fe:.06,ec:.1,sc:1000,u:'ng/mL',dose:500,du:'mg',r:['oral','iv'],lbl:'MIC'},
+diazepam:{F:.95,ka:2,V:1,t:40,fe:.01,ec:.2,sc:1000,u:'ng/mL',dose:5,du:'mg',r:['oral','iv','im']},
+sertraline:{F:.44,ka:.3,V:20,t:26,fe:.01,ec:.03,sc:1000,u:'ng/mL',dose:50,du:'mg',r:['oral']}};
+const ROUTE={iv:{n:'IV',F:1},im:{n:'IM',F:.95,ka:1.5},sc:{n:'SC',F:.9,ka:.8},id:{n:'ID',F:.7,ka:.4},oral:{n:'Oral',F:0,ka:0},inh:{n:'Inhaled',F:.2,ka:3}};
+const SITE={iv:[-26,112,3],im:[24,134,1],sc:[-8,98,11],id:[28,100,3],mouth:[0,166,9]};
+const ORG={brain:{p:[[0,174,0]],r:7,c:'#ff79bd',l:'Brain / CNS'},lungs:{p:[[-7,128,1],[7,128,1]],r:6,c:'#55d6ff',l:'Lungs'},heart:{p:[[3,120,3]],r:5,c:'#ff5b7f',l:'Heart'},
+liver:{p:[[-7,108,3]],r:6.5,c:'#ffc56b',l:'Liver'},stomach:{p:[[6,106,3]],r:4.5,c:'#b7e36b',l:'Stomach'},kidney:{p:[[-7,98,-5],[7,98,-5]],r:3.5,c:'#c39bff',l:'Kidneys'},
+gut:{p:[[0,88,2]],r:6,c:'#9be3c1',l:'Intestine'},joint:{p:[[-9,42,0],[9,42,0],[-26,112,0]],r:3.5,c:'#7fd1ff',l:'Peripheral tissue'}};
+const TKEY={brain:'brain',lung:'lungs',heart:'heart',liver:'liver',stomach:'stomach',kidney:'kidney',joint:'joint'};
+const ROUTE_PATH={iv:['iv','heart'],im:['im','heart'],sc:['sc','heart'],id:['id','heart'],oral:['mouth','stomach','gut','liver','heart'],inh:['mouth','lungs','heart']};
+const num=(id,lo,hi)=>{let v=parseFloat($(id).value);if(!isFinite(v))v=lo;return Math.min(hi,Math.max(lo,v))};
+const fmt=v=>!isFinite(v)?'–':v===0?'0':Math.abs(v)>=100?v.toFixed(0):Math.abs(v)>=1?v.toFixed(1):Math.abs(v)>=.01?v.toFixed(3):v.toExponential(1);
+let S={m:null,tNow:0,play:true,speed:1,yaw:-.45,pitch:.1,zoom:1,auto:false,drag:null,clock:0,last:0};
+
+function model(){
+  const k=$('drug').value,d=PK[k],rt=$('route').value,R=ROUTE[rt],notes=[];
+  const age=num('age',0,110),wt=num('weight',2,220),dose=num('dose',0,1e6),n=Math.round(num('ndose',1,30)),tau=num('tau',.25,168);
+  const kid=+$('renal').value,liv=+$('hepatic').value;
+  const F=rt==='oral'?d.F:rt==='inh'?(d.Fi||.2):R.F, ka=rt==='iv'?null:rt==='oral'?d.ka:rt==='inh'?3:((d.kx&&d.kx[rt])||R.ka);
+  if(!d.r.includes(rt))notes.push(`${R.n} is not a standard route for this drug — shown as a theoretical simulation with generic absorption values.`);
+  if(F===0)notes.push('Essentially no systemic exposure by this route (e.g. insulin is digested in the gut). The curve is flat.');
+  else if(F<.05)notes.push('Very low oral bioavailability — drug is largely inactivated before reaching the circulation.');
+  const gfr=age<1?.5:age<2?.8:age<=40?1:Math.max(.3,1-.01*(age-40)),hep=age<1?.5:age>65?.85:1;
+  const V=d.V*wt,CL70=Math.LN2/d.t*d.V*70;
+  const CL=CL70*Math.pow(wt/70,.75)*(d.fe*gfr*kid+(1-d.fe)*hep*liv),ke=CL/V,th=Math.LN2/ke;
+  if(kid<1&&d.fe>.5)notes.push('Mostly renally cleared: reduced kidney function lengthens half-life and raises exposure.');
+  if(liv<1&&d.fe<.5)notes.push('Mostly hepatically cleared: reduced liver function lengthens half-life and raises exposure.');
+  if(age<1||age>65)notes.push('Age adjusts clearance by a simple approximation; neonatal and geriatric PK vary widely.');
+  const H=Math.min(24*21,(n-1)*tau+Math.max(5*th,ka?5/ka:0,.5)),N=600,t=[],C=[],E=[],dep=[];
+  const conc=x=>{let s=0;for(let i=0;i<n;i++){const dt=x-i*tau;if(dt<0)break;
+    s+=!ka?F*dose/V*Math.exp(-ke*dt):Math.abs(ka-ke)<1e-6*ke?F*dose/V*ka*dt*Math.exp(-ke*dt):F*dose*ka/(V*(ka-ke))*(Math.exp(-ke*dt)-Math.exp(-ka*dt))}return s};
+  const g=x=>{let s=0;for(let i=0;i<n;i++){const dt=x-i*tau;if(dt<0)break;s+=Math.exp(-(ka||25)*dt)}return s};
+  let f=0,auc=0,cmax=0,tmax=0,above=0,emax=0;const h=d.hill||1;
+  for(let i=0;i<=N;i++){const x=H*i/N;t.push(x);const c=conc(x);C.push(c);dep.push(g(x));
+    if(c>cmax){cmax=c;tmax=x}
+    if(i){auc+=(C[i]+C[i-1])/2*(H/N);if(c>=d.ec)above+=H/N}
+    if(d.turn){const a=d.turn.kin*c/(d.turn.KI+c),r=a+d.turn.kt,fs=a/r;f=fs+(f-fs)*Math.exp(-r*H/N);E.push(100*f)}
+    else E.push(100*Math.pow(c,h)/(Math.pow(d.ec,h)+Math.pow(c,h)));
+    emax=Math.max(emax,E[i])}
+  return{k,d,rt,R,dose,n,tau,F,ka,V,CL,ke,th,H,t,C,E,dep,cmax,tmax,auc,above,emax,notes,age,wt,
+    rac:n>1?1/(1-Math.exp(-ke*tau)):1,xm:H<3?60:H>96?1/24:1,xl:H<3?'min':H>96?'days':'h'};
+}
+const at=(a,t,m)=>{const x=Math.min(a.length-1,Math.max(0,t/m.H*(a.length-1))),i=Math.floor(x);return a[i]+(a[Math.min(i+1,a.length-1)]-a[i])*(x-i)};
+
+function chart(cv,m,ys,o){
+  const dpr=Math.min(devicePixelRatio||1,2),w=cv.clientWidth||500,h=cv.clientHeight||250;
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+  const L=54,B=30,T=14,Rr=12,pw=w-L-Rr,ph=h-T-B;let ym=Math.max(...ys,o.ref||0)*1.1||1;if(o.max)ym=o.max;
+  const X=x=>L+x/m.H*pw,Y=y=>T+ph-y/ym*ph;
+  g.font='11px system-ui';g.fillStyle='#9db2ca';g.strokeStyle='#223a55';g.lineWidth=1;
+  for(let i=0;i<=4;i++){const y=T+ph*i/4;g.beginPath();g.moveTo(L,y);g.lineTo(w-Rr,y);g.stroke();g.textAlign='right';g.fillText(fmt(ym*(1-i/4)),L-6,y+4)}
+  g.textAlign='center';for(let i=0;i<=5;i++){g.fillText(fmt(m.H*m.xm*i/5),L+pw*i/5,h-12)}
+  g.fillText('Time ('+m.xl+')',L+pw/2,h-1);g.save();g.translate(11,T+ph/2);g.rotate(-Math.PI/2);g.fillText(o.yl,0,0);g.restore();
+  g.beginPath();ys.forEach((y,i)=>{const px=X(m.t[i]),py=Y(y);i?g.lineTo(px,py):g.moveTo(px,py)});
+  g.strokeStyle=o.color;g.lineWidth=2.4;g.stroke();g.lineTo(X(m.H),Y(0));g.lineTo(X(0),Y(0));g.fillStyle=o.color+'22';g.fill();
+  if(o.ref){g.setLineDash([6,4]);g.strokeStyle='#ffc56b';g.lineWidth=1.4;g.beginPath();g.moveTo(L,Y(o.ref));g.lineTo(w-Rr,Y(o.ref));g.stroke();g.setLineDash([]);g.fillStyle='#ffc56b';g.textAlign='right';g.fillText(o.rl,w-Rr-4,Y(o.ref)-4)}
+  const cx=X(S.tNow);g.strokeStyle='#fff';g.globalAlpha=.6;g.beginPath();g.moveTo(cx,T);g.lineTo(cx,T+ph);g.stroke();g.globalAlpha=1;
+}
+function seek(cv){const f=e=>{if(e.buttons===0&&e.type==='pointermove')return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left-54)/(r.width-66);
+  S.tNow=Math.min(1,Math.max(0,x))*S.m.H;drawCharts()};cv.addEventListener('pointerdown',f);cv.addEventListener('pointermove',f)}
+function drawCharts(){const m=S.m;if(!m)return;const d=m.d,lbl=d.lbl||'EC50';
+  chart($('cc'),m,m.C.map(v=>v*d.sc),{color:'#55d6ff',yl:'Conc. ('+d.u+')',ref:d.ec*d.sc,rl:lbl+' (illustrative) '+fmt(d.ec*d.sc)});
+  chart($('ce'),m,m.E,{color:'#66e6a3',yl:d.turn?'Target inhibited (%)':'Effect (% of Emax)',max:100});}
+
+// ---------- 3D body ----------
+const SEG=[{n:8,f:u=>{const a=(u-.5)*3;return{x:0,y:172+12*Math.sin(a),rx:9*Math.cos(a),rz:10*Math.cos(a)}}},
+{n:3,f:u=>({x:0,y:150+10*u,rx:4.5,rz:4.5})},{n:16,f:u=>({x:0,y:75+75*u,rx:16+5*u-(u>.9?(u-.9)*60:0),rz:10.5})}];
+[-1,1].forEach(s=>{SEG.push({n:14,f:u=>({x:s*9,y:75-70*u,rx:8.5-4.5*u,rz:8.5-4.5*u})});SEG.push({n:10,f:u=>({x:s*(22+9*u),y:145-65*u,rx:4-1.5*u,rz:4-1.5*u})})});
+const RINGS=SEG.map(sg=>Array.from({length:sg.n+1},(_,i)=>{const p=sg.f(i/sg.n);return Array.from({length:18},(_,j)=>{const a=j/18*6.2832;return[p.x+p.rx*Math.cos(a),p.y,p.rz*Math.sin(a)]})}));
+function proj(p,w,h){const cy=Math.cos(S.yaw),sy=Math.sin(S.yaw),cp=Math.cos(S.pitch),sp=Math.sin(S.pitch);
+  const x1=p[0]*cy+p[2]*sy,z1=-p[0]*sy+p[2]*cy,y1=(p[1]-95)*cp-z1*sp,z2=(p[1]-95)*sp+z1*cp,s=h*.88/195*S.zoom,f=700/(700+z2);
+  return[w/2+x1*s*f,h/2-y1*s*f,z2,s*f]}
+const hash=(a,b)=>{const x=Math.sin(a*127.1+b*311.7)*43758.5453;return x-Math.floor(x)};
+function along(path,u){const n=path.length-1,f=Math.min(.9999,u)*n,i=Math.floor(f),q=f-i,e=q*q*(3-2*q),a=path[i],b=path[i+1];return[a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e,a[2]+(b[2]-a[2])*e]}
+const opos=(k,i=0)=>{const o=ORG[k];return o.p[i%o.p.length]};
+function stage(){
+  const cv=$('scene'),dpr=Math.min(devicePixelRatio||1,2),w=cv.clientWidth,h=cv.clientHeight;if(!w||!S.m)return;
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+  const m=S.m,tgt=TKEY[DRUGS[m.k].target]||'brain',c=at(m.C,S.tNow,m),cp=m.cmax||1,eff=at(m.E,S.tNow,m)/100,depo=Math.min(1,at(m.dep,S.tNow,m)/Math.min(m.n,2));
+  g.lineWidth=1;RINGS.forEach(sg=>sg.forEach((r,i)=>{const P=r.map(p=>proj(p,w,h));const z=P.reduce((a,p)=>a+p[2],0)/P.length;
+    g.strokeStyle=`rgba(122,169,200,${.1+.2*(1-(z+15)/30)})`;g.beginPath();P.forEach((p,j)=>j?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.stroke();
+    if(i<sg.length-1){const Q=sg[i+1];g.beginPath();for(let j=0;j<18;j+=3){const a=P[j],b=proj(Q[j],w,h);g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1])}g.stroke()}}));
+  const items=[],path=ROUTE_PATH[m.rt].map(k=>SITE[k]||opos(k)),sys=Math.round(100*Math.pow(Math.min(1,c/cp),.6));
+  const depotP=m.rt==='oral'?opos('stomach'):m.rt==='inh'?opos('lungs'):SITE[ROUTE_PATH[m.rt][0]];
+  Object.entries(ORG).forEach(([k,o])=>o.p.forEach((p,i)=>{if(k==='joint'&&i===2)return;items.push({z:proj(p,w,h)[2],t:'o',k,p,o})}));
+  for(let i=0;i<45;i++)if(i<depo*45&&m.F>0||m.rt==='iv'&&i<depo*45)items.push({z:0,t:'p',p:[depotP[0]+(hash(i,1)-.5)*7,depotP[1]+(hash(i,2)-.5)*7+Math.sin(S.clock*2+i)*1.2,depotP[2]+(hash(i,3)-.5)*5],c:'#ffc56b',r:2.2});
+  if(m.F>0)for(let i=0;i<30;i++)if(i<depo*30){const u=(S.clock*.25+hash(i,4))%1;items.push({z:0,t:'p',p:along(path,u),c:'#ffdf9a',r:2});}
+  for(let i=0;i<110;i++)if(i<sys&&m.F>0){const cyc=S.clock*.16+hash(i,5)*3,n=Math.floor(cyc),u=cyc-n,r=hash(i,n),
+    dk=r<.5?tgt:r<.75?'liver':r<.92?'kidney':'gut',a=opos('heart'),b=opos(dk,n),ph=u<.5?u*2:2-u*2,p=[a[0]+(b[0]-a[0])*ph,a[1]+(b[1]-a[1])*ph+Math.sin(u*6.28)*4,a[2]+(b[2]-a[2])*ph];
+    items.push({z:0,t:'p',p,c:dk===tgt?'#66e6a3':'#55d6ff',r:2.4})}
+  items.forEach(it=>{const q=proj(it.p,w,h);it.q=q;it.z=q[2]});items.sort((a,b)=>b.z-a.z);
+  items.forEach(it=>{const q=it.q;if(it.t==='p'){g.fillStyle=it.c;g.globalAlpha=.9;g.beginPath();g.arc(q[0],q[1],it.r*q[3]*.6+.8,0,6.283);g.fill();g.globalAlpha=1;return}
+    const act=it.k===tgt,gl=act?.35+.65*eff:.2,rad=it.o.r*q[3];g.save();g.shadowColor=it.o.c;g.shadowBlur=(act?10+22*eff:4)*S.zoom;
+    const gr=g.createRadialGradient(q[0]-rad*.3,q[1]-rad*.3,rad*.1,q[0],q[1],rad);gr.addColorStop(0,'#fff');gr.addColorStop(.35,it.o.c);gr.addColorStop(1,'#0a1726');
+    g.globalAlpha=.45+.55*gl;g.fillStyle=gr;g.beginPath();g.arc(q[0],q[1],rad*(1+(act?.12*Math.sin(S.clock*4)*eff:0)),0,6.283);g.fill();g.restore();
+    if(act){g.fillStyle='#e8f1fb';g.font='bold 11px system-ui';g.textAlign='left';g.fillText(it.o.l,q[0]+rad+5,q[1]+4)}});
+  [['iv','IV site'],['im','IM site'],['sc','SC site'],['id','ID site']].forEach(([k,l])=>{if(k===m.rt){const q=proj(SITE[k],w,h);g.strokeStyle='#ffc56b';g.beginPath();g.arc(q[0],q[1],7*q[3]/2.5,0,6.283);g.stroke();g.fillStyle='#ffc56b';g.font='11px system-ui';g.textAlign='left';g.fillText(l,q[0]+10,q[1])}});
+}
+function receptors(){
+  const cv=$('recep'),dpr=Math.min(devicePixelRatio||1,2),w=cv.clientWidth,h=cv.clientHeight;if(!w||!S.m)return;
+  if(cv.width!==Math.round(w*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+  const m=S.m,c=at(m.C,S.tNow,m),q=m.d.turn?at(m.E,S.tNow,m)/100:c/(c+m.d.ec),N=40,cols=10,bound=Math.round(q*N);
+  for(let i=0;i<N;i++){const x=(i%cols+.5)*w/cols,y=34+Math.floor(i/cols)*30,order=Math.floor(hash(i,9)*1000),on=(order%N)<bound||i<0;
+    const isOn=rank[i]<bound;g.strokeStyle=isOn?'#ff79bd':'#5b7390';g.lineWidth=2.5;g.beginPath();g.moveTo(x-9,y+10);g.lineTo(x+9,y+10);g.moveTo(x,y+10);g.lineTo(x,y);g.stroke();
+    g.beginPath();g.arc(x,y-4,9,.2,Math.PI-.2);g.stroke();if(isOn){g.fillStyle='#66e6a3';g.shadowColor='#66e6a3';g.shadowBlur=8;g.beginPath();g.arc(x,y-12+Math.sin(S.clock*3+i)*1.5,4,0,6.283);g.fill();g.shadowBlur=0}}
+  $('recNote').textContent=`${bound}/${N} target sites ${m.d.turn?'inhibited':'occupied'} (${(q*100).toFixed(0)}%) at ${(S.tNow*m.xm).toFixed(1)} ${m.xl}`;
+}
+const rank=Array.from({length:40},(_,i)=>i).sort((a,b)=>hash(a,7)-hash(b,7)).reduce((r,v,i)=>(r[v]=i,r),[]);
+
+function readout(){const m=S.m,c=at(m.C,S.tNow,m),e=at(m.E,S.tNow,m),d=m.d;
+  $('tlabel').textContent=`${fmt(S.tNow*m.xm)} / ${fmt(m.H*m.xm)} ${m.xl}`;$('tslider').value=Math.round(S.tNow/m.H*1000);
+  $('live').innerHTML=`<div><small>Plasma conc.</small><b>${fmt(c*d.sc)} ${d.u}</b></div><div><small>${d.turn?'Target inhibited':'Effect'}</small><b>${e.toFixed(0)}%</b></div><div><small>Unabsorbed depot</small><b>${(Math.min(1,at(m.dep,S.tNow,m)/m.n)*100).toFixed(0)}%</b></div><div><small>${d.lbl||'EC50'}</small><b>${fmt(d.ec*d.sc)} ${d.u}</b></div>`;
+  $('stateHud').textContent=S.play?'Running':'Paused';}
+function frame(ts){requestAnimationFrame(frame);const dt=Math.min(.1,(ts-S.last)/1000||0);S.last=ts;
+  if(!S.m||document.hidden)return;S.clock+=dt;
+  if(S.play){S.tNow+=dt*S.m.H/20*S.speed;if(S.tNow>S.m.H)S.tNow=0;if(S.auto)S.yaw+=dt*.5}
+  if($('sim').classList.contains('active')){stage();receptors();readout()}else if($('calc').classList.contains('active')&&S.play)drawCharts()}
+
+function update(keepDose){
+  const d=PK[$('drug').value];$('du').textContent=d.du;
+  const rs=$('route');[...rs.options].forEach(o=>o.textContent=o.textContent.replace(/ ★$/,'')+(d.r.includes(o.value)?' ★':''));
+  S.m=model();const m=S.m,D=DRUGS[m.k];S.tNow=Math.min(S.tNow,m.H);
+  ['moa','binding','pk','pd'].forEach(k=>$(k).textContent=D[k]);['a','d','m','e'].forEach((k,i)=>$(k).textContent=D.adme[i]);
+  $('effects').innerHTML=D.effects.map(x=>`<li>${x}</li>`).join('');
+  $('notes').innerHTML=[`★ marks standard routes for this drug.`,...m.notes,'Concentrations come from a one-compartment model; real patients vary substantially.'].map(x=>`<li>${x}</li>`).join('');
+  $('msg').textContent=m.notes[0]||'';$('routeHud').textContent='Route: '+m.R.n;$('targetHud').textContent='Target: '+D.label;
+  $('recTitle').textContent=m.d.turn?'Irreversible target inhibition':'Target binding (occupancy ≈ C/(C+'+(m.d.lbl||'EC50')+'))';
+  const eff=m.d.turn?'Target inhibition from a turnover model':'Emax (Hill=1) with illustrative '+(m.d.lbl||'EC50');$('effTitle').textContent='Effect — '+eff;
+  $('ccNote').textContent='Dashed line: illustrative '+(m.d.lbl||'EC50')+'. Click/drag a chart to move the time cursor.';
+  $('ceNote').textContent=m.d.lbl==='MIC'?`Time above MIC: ${fmt(m.above*m.xm)} ${m.xl} (${(m.above/m.H*100).toFixed(0)}% of simulated period).`:'Peak effect '+m.emax.toFixed(0)+'%.';
+  const mt=(a,b)=>`<div><small>${a}</small><b>${b}</b></div>`;
+  $('metrics').innerHTML=mt('Cmax',fmt(m.cmax*m.d.sc)+' '+m.d.u)+mt('Tmax',fmt(m.tmax*m.xm)+' '+m.xl)+mt('AUC (0–end)',fmt(m.auc*m.d.sc)+' '+m.d.u+'·h')+mt('Half-life (adjusted)',fmt(m.th)+' h')+mt('Clearance',fmt(m.CL)+' L/h')+mt('Vd',fmt(m.V)+' L')+mt('Bioavailability F',(m.F*100).toFixed(0)+'%')+mt('Accumulation',m.n>1?m.rac.toFixed(2)+'×':'single dose')+mt('Time ≥ '+(m.d.lbl||'EC50'),fmt(m.above*m.xm)+' '+m.xl);
+  $('formula').textContent=`C(t) = F·Dose·ka / [V·(ka−ke)] · (e^(−ke·t) − e^(−ka·t))   (IV: F·Dose/V · e^(−ke·t))\n`+
+   `V = ${fmt(m.d.V)} L/kg × ${m.wt} kg = ${fmt(m.V)} L\nCL = CL70 · (wt/70)^0.75 · [fe·GFRage·kidney + (1−fe)·hepatic·liver] = ${fmt(m.CL)} L/h\nke = CL/V = ${m.ke.toPrecision(3)} /h → t½ = ${fmt(m.th)} h\nka = ${m.ka?m.ka:'instant (IV bolus)'} /h · F = ${m.F} · doses: ${m.n} × ${m.dose} ${m.d.du}${m.n>1?' every '+m.tau+' h':''}`;
+  drawCharts();readout();}
+function activate(t){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));document.querySelectorAll('.tabpage').forEach(p=>p.classList.toggle('active',p.id===t));if(t==='calc')drawCharts()}
+function setPlay(v){S.play=v;$('pause').textContent=v?'Pause':'Resume';$('play').textContent=v?'Pause':'Play'}
+function strength(){const d=PK[$('drug').value];$('dose').value=d.dose;$('route').value=d.r[0];}
+let tm;const later=()=>{clearTimeout(tm);tm=setTimeout(()=>update(),120)};
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>activate(b.dataset.tab)));
+$('drug').addEventListener('change',()=>{strength();update()});$('route').addEventListener('change',update);
+['dose','ndose','tau','age','weight'].forEach(i=>$(i).addEventListener('input',later));['renal','hepatic'].forEach(i=>$(i).addEventListener('change',update));
+$('run').addEventListener('click',()=>{update();S.tNow=0;activate('calc')});
+$('strength').addEventListener('click',()=>{strength();update()});
+$('pause').addEventListener('click',()=>setPlay(!S.play));$('play').addEventListener('click',()=>setPlay(!S.play));
+$('reset').addEventListener('click',()=>{S.yaw=-.45;S.pitch=.1;S.zoom=1;S.tNow=0});
+$('speed').addEventListener('change',e=>S.speed=+e.target.value);$('auto').addEventListener('change',e=>S.auto=e.target.checked);
+$('tslider').addEventListener('input',e=>{S.tNow=e.target.value/1000*S.m.H;if(!S.play)drawCharts()});
+$('csv').addEventListener('click',()=>{const m=S.m,rows=[`time_h,conc_${m.d.u.replace('/','_per_')},effect_pct`];m.t.forEach((t,i)=>rows.push([t.toFixed(4),(m.C[i]*m.d.sc).toPrecision(6),m.E[i].toFixed(3)].join(',')));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'}));a.download=`pkpd_${m.k}_${m.rt}.csv`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)});
+const sc=$('scene');
+sc.addEventListener('pointerdown',e=>{S.drag={x:e.clientX,y:e.clientY};sc.setPointerCapture(e.pointerId)});
+sc.addEventListener('pointermove',e=>{if(!S.drag)return;S.yaw+=(e.clientX-S.drag.x)*.008;S.pitch=Math.max(-.8,Math.min(.8,S.pitch+(e.clientY-S.drag.y)*.006));S.drag={x:e.clientX,y:e.clientY}});
+['pointerup','pointercancel'].forEach(t=>sc.addEventListener(t,()=>S.drag=null));
+sc.addEventListener('wheel',e=>{e.preventDefault();S.zoom=Math.max(.6,Math.min(2.2,S.zoom*(1-e.deltaY*.001)))},{passive:false});
+seek($('cc'));seek($('ce'));window.addEventListener('resize',()=>{drawCharts()});
+try{strength();update();requestAnimationFrame(frame)}catch(err){$('msg').textContent='Simulator error: '+err.message;console.error(err)}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',startSimulator,{once:true});else startSimulator();
+</script>
+</body>
+</html>
